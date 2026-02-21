@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customai-springboot
+  labels:
+    app: customai-springboot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: customai-springboot
+  template:
+    metadata:
+      labels:
+        app: customai-springboot
+    spec:
+      containers:
+        - name: springboot
+          image: customai/spring-boot-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+            - name: JAVA_OPTS
+              value: "-Xmx512m -Xms256m"
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: customai-config
+                  key: postgres-host
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: customai-secrets
+                  key: postgres-password
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 5
+          volumeMounts:
+            - name: storage
+              mountPath: /app/storage
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: customai-storage-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customai-springboot
+spec:
+  selector:
+    app: customai-springboot
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP

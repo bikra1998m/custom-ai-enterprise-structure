@@ -1,0 +1,51 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <p class="eyebrow">Custom AI</p>
+      <h1>Knowledge Command</h1>
+      <p class="tagline">Train once, answer everywhere.</p>
+    </div>
+
+    <nav class="nav-list">
+      <a routerLink="/chat" routerLinkActive="active">
+        <span>Chat</span>
+        <small>Talk with your AI agent</small>
+      </a>
+      <a routerLink="/documents" routerLinkActive="active">
+        <span>Documents</span>
+        <small>Upload and monitor files</small>
+      </a>
+      @if (isAdmin()) {
+        <a routerLink="/training" routerLinkActive="active">
+          <span>Training</span>
+          <small>Admin controls and memory</small>
+        </a>
+      }
+    </nav>
+
+    <div class="account-card">
+      <div class="identity">
+        <p>{{ username() }}</p>
+        <span class="role" [class.admin]="role() === 'ADMIN'">{{ role() }}</span>
+      </div>
+      <button type="button" class="logout" (click)="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <section class="workspace">
+    <header class="workspace-header">
+      <div>
+        <p class="kicker">AI Operations Console</p>
+        <h2>Enterprise Assistant</h2>
+      </div>
+      <div class="live-pill">
+        <span class="dot"></span>
+        <span>Live</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </section>
+</div>

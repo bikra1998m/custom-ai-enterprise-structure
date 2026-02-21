@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+**/.DS_Store
+**/node_modules
+**/target
+**/__pycache__
+**/.pytest_cache
+storage
+docs
+infra/terraform
+*.log

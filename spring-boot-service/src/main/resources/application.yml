@@ -1,0 +1,112 @@
+spring:
+  application:
+    name: custom-ai-service
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:customai}
+    username: ${POSTGRES_USER:customai_user}
+    password: ${POSTGRES_PASSWORD:secure_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+    validate-on-migrate: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000
+
+  mvc:
+    async:
+      # Local model loading/inference can exceed the default 30s request timeout.
+      request-timeout: ${SPRING_ASYNC_TIMEOUT_MS:300000}
+
+server:
+  port: ${SPRING_PORT:8080}
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/plain
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:your-super-secret-jwt-key-change-in-production-minimum-256-bits}
+  expiration: 86400000 # 24 hours
+
+# Python AI Service
+python:
+  ai:
+    service:
+      url: http://${PYTHON_AI_HOST:localhost}:${PYTHON_AI_PORT:8000}
+      timeout: ${PYTHON_AI_TIMEOUT:300}
+
+# Application Storage
+app:
+  storage:
+    documents: ${STORAGE_PATH:/app/storage/documents}
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.customai: DEBUG
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method

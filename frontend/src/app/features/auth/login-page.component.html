@@ -1,0 +1,67 @@
+<section class="auth-page">
+  <div class="auth-shell">
+    <aside class="intro">
+      <p class="eyebrow">Custom AI Console</p>
+      <h1>Knowledge Ops Portal</h1>
+      <p class="subtitle">
+        Sign in to chat with your AI agent, manage uploaded knowledge, and run admin training workflows.
+      </p>
+
+      <ul>
+        <li>Document-aware chat with source scoring</li>
+        <li>Admin-only training and memory controls</li>
+        <li>User moderation and audit-friendly operations</li>
+      </ul>
+    </aside>
+
+    <article class="auth-card">
+      <div class="tab-strip">
+        <button type="button" [class.active]="mode() === 'login'" (click)="switchMode('login')">
+          Login
+        </button>
+        <button type="button" [class.active]="mode() === 'register'" (click)="switchMode('register')">
+          Register
+        </button>
+      </div>
+
+      @if (mode() === 'login') {
+        <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" class="auth-form">
+          <label>
+            Username
+            <input type="text" formControlName="username" autocomplete="username" />
+          </label>
+          <label>
+            Password
+            <input type="password" formControlName="password" autocomplete="current-password" />
+          </label>
+          <button type="submit" [disabled]="busy()">
+            {{ busy() ? 'Signing in...' : 'Sign in' }}
+          </button>
+        </form>
+        <p class="hint">Default admin account: <code>admin / admin123</code></p>
+      } @else {
+        <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" class="auth-form">
+          <label>
+            Username
+            <input type="text" formControlName="username" autocomplete="username" />
+          </label>
+          <label>
+            Email
+            <input type="email" formControlName="email" autocomplete="email" />
+          </label>
+          <label>
+            Password
+            <input type="password" formControlName="password" autocomplete="new-password" />
+          </label>
+          <button type="submit" [disabled]="busy()">
+            {{ busy() ? 'Creating account...' : 'Create account' }}
+          </button>
+        </form>
+      }
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+    </article>
+  </div>
+</section>

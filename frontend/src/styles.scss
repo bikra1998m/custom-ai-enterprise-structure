@@ -1,0 +1,118 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  color-scheme: light;
+  --font-display: 'Sora', 'Segoe UI', sans-serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg-base: #eff4ec;
+  --bg-soft: #f8fbf7;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f4f9f4;
+
+  --text-strong: #162a24;
+  --text-main: #2a4139;
+  --text-muted: #587168;
+
+  --line-soft: #d5e4d9;
+  --line-main: #b8cfc1;
+
+  --brand-strong: #1f6d56;
+  --brand-main: #2d8b6b;
+  --brand-soft: #e5f4ec;
+
+  --warn-soft: #fff4dd;
+  --warn-main: #b06d12;
+  --danger-main: #b93535;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --shadow-soft: 0 8px 20px rgba(18, 37, 31, 0.06);
+  --shadow-main: 0 18px 42px rgba(18, 37, 31, 0.11);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-main);
+  background:
+    radial-gradient(circle at 8% -4%, #cbe7d7 0, transparent 34%),
+    radial-gradient(circle at 92% 8%, #f3dfb5 0, transparent 28%),
+    radial-gradient(circle at 24% 105%, #cee1f2 0, transparent 30%),
+    linear-gradient(180deg, #f0f6ef, #f8fbf7 45%, #f2f7f4);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a,
+input,
+textarea {
+  transition: all 0.18s ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand-main) 70%, white 30%);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--line-main) 80%, #95b5a5 20%);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

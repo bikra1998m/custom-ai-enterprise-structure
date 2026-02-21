@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customai-python-ai
+  labels:
+    app: customai-python-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: customai-python-ai
+  template:
+    metadata:
+      labels:
+        app: customai-python-ai
+    spec:
+      containers:
+        - name: python-ai
+          image: customai/python-ai-service:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: ENVIRONMENT
+              value: "production"
+            - name: CHROMA_HOST
+              value: "customai-chroma"
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: customai-config
+                  key: postgres-host
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: customai-secrets
+                  key: postgres-password
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 120
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          volumeMounts:
+            - name: storage
+              mountPath: /app/storage
+            - name: models
+              mountPath: /app/models
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: customai-storage-pvc
+        - name: models
+          persistentVolumeClaim:
+            claimName: customai-models-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customai-python-ai
+spec:
+  selector:
+    app: customai-python-ai
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

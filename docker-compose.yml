@@ -1,0 +1,233 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: customai-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-customai}
+      POSTGRES_USER: ${POSTGRES_USER:-customai_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secure_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-customai_user} -d ${POSTGRES_DB:-customai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - customai-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: customai-redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redis_secure_password} --maxmemory 128mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_secure_password}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - customai-network
+
+  # ChromaDB Vector Store
+  chroma:
+    build:
+      context: ./infra/chroma
+      dockerfile: Dockerfile
+    container_name: customai-chroma
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /chroma/chroma
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chroma_data:/chroma/chroma
+    ports:
+      - "8001:8000"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - customai-network
+
+  # Local LLM Runtime (no external API key required)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: customai-ollama
+    environment:
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 15s
+      retries: 10
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    networks:
+      - customai-network
+
+  # Python AI Service
+  python-ai-service:
+    build:
+      context: ./python-ai-service
+      dockerfile: Dockerfile
+    container_name: customai-python-ai
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-customai}
+      - POSTGRES_USER=${POSTGRES_USER:-customai_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-secure_password}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-redis_secure_password}
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      - API_KEY=${API_KEY:-your-api-key}
+      - MODELS_PATH=/app/models
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - LLM_TIMEOUT_SECONDS=${LLM_TIMEOUT_SECONDS:-180}
+      - LOCAL_LLM_MODEL=${LOCAL_LLM_MODEL:-google/flan-t5-small}
+      - LOCAL_LLM_INPUT_TOKENS=${LOCAL_LLM_INPUT_TOKENS:-420}
+      - LOCAL_LLM_MAX_NEW_TOKENS=${LOCAL_LLM_MAX_NEW_TOKENS:-320}
+      - LOCAL_LLM_CONTEXT_CHARS=${LOCAL_LLM_CONTEXT_CHARS:-6000}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-3-5-sonnet-20241022}
+      - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://api.anthropic.com/v1}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
+      - OLLAMA_NUM_CTX=${OLLAMA_NUM_CTX:-8192}
+      - OLLAMA_NUM_PREDICT=${OLLAMA_NUM_PREDICT:-700}
+      - OLLAMA_TOP_P=${OLLAMA_TOP_P:-0.9}
+      - OLLAMA_TOP_K=${OLLAMA_TOP_K:-40}
+      - OLLAMA_REPEAT_PENALTY=${OLLAMA_REPEAT_PENALTY:-1.1}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./storage:/app/storage
+      - model_cache:/app/models
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    networks:
+      - customai-network
+
+  # Spring Boot Service
+  spring-boot-service:
+    build:
+      context: ./spring-boot-service
+      dockerfile: Dockerfile
+    container_name: customai-springboot
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - JAVA_OPTS=${JAVA_OPTS:--Xmx512m -Xms256m}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-customai}
+      - POSTGRES_USER=${POSTGRES_USER:-customai_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-secure_password}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-redis_secure_password}
+      - PYTHON_AI_HOST=python-ai-service
+      - PYTHON_AI_PORT=8000
+      - JWT_SECRET=${JWT_SECRET:-your-super-secret-jwt-key}
+      - API_KEY=${API_KEY:-your-api-key}
+    volumes:
+      - ./storage:/app/storage
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      python-ai-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - customai-network
+
+  # Angular UI + Nginx Reverse Proxy
+  nginx:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: customai-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      spring-boot-service:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    networks:
+      - customai-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  chroma_data:
+  model_cache:
+  ollama_data:
+
+networks:
+  customai-network:
+    driver: bridge

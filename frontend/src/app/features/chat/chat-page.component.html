@@ -1,0 +1,92 @@
+<section class="chat-layout">
+  <article class="card conversation">
+    <header class="panel-header">
+      <div>
+        <p class="kicker">Knowledge Chat</p>
+        <h2>AI Agent Workspace</h2>
+      </div>
+      <div class="panel-tools">
+        <span class="meta">{{ messages().length }} messages</span>
+        <button type="button" class="ghost" (click)="clearConversation()">Clear</button>
+      </div>
+    </header>
+
+    <div class="messages">
+      @if (messages().length === 0) {
+        <div class="empty">
+          <h3>Ask your first question</h3>
+          <p>Prompt the agent using any topic from uploaded documents or trained web sources.</p>
+        </div>
+      } @else {
+        @for (item of messages(); track $index) {
+          <div class="bubble" [class.user]="item.role === 'user'" [class.assistant]="item.role === 'assistant'">
+            <p class="label">{{ item.role === 'user' ? 'You' : 'AI Agent' }}</p>
+            <p class="text">{{ item.text }}</p>
+
+            @if (item.sources.length > 0) {
+              <div class="sources">
+                <p class="sources-title">Sources</p>
+                @for (source of item.sources; track $index) {
+                  <div class="source-item">
+                    <span class="name">{{ source.documentName }}</span>
+                    <span class="score">{{ source.relevanceScore | number: '1.2-2' }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+
+    @if (busy()) {
+      <div class="typing">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <p>Generating response...</p>
+      </div>
+    }
+  </article>
+
+  <aside class="card composer">
+    <header class="panel-header slim">
+      <div>
+        <p class="kicker">Prompt Builder</p>
+        <h2>Compose Request</h2>
+      </div>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="send()">
+      <label>
+        Message
+        <textarea formControlName="message" rows="9" placeholder="Explain what this system learned from the web crawl"></textarea>
+      </label>
+
+      <div class="field-grid">
+        <label>
+          Temperature
+          <input type="number" step="0.1" min="0" max="2" formControlName="temperature" />
+        </label>
+
+        <label>
+          Top K Chunks
+          <input type="number" min="1" max="20" formControlName="topK" />
+        </label>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" formControlName="detailed" />
+        <span>Detailed answer mode (more context and longer response)</span>
+      </label>
+
+      <button type="submit" [disabled]="busy()">
+        {{ busy() ? 'Thinking...' : 'Send message' }}
+      </button>
+    </form>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </aside>
+</section>

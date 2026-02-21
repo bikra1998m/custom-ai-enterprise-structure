@@ -1,0 +1,9 @@
+spring:
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    root: DEBUG
+    com.customai: DEBUG
+    org.springframework.web: DEBUG

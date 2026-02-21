@@ -1,0 +1,239 @@
+<section class="training-layout">
+  <div class="hero-grid">
+    <article class="card trainer">
+      <header class="panel-head">
+        <div>
+          <p class="kicker">Admin Training</p>
+          <h2>Start Web Training</h2>
+        </div>
+      </header>
+      <p class="hint">Crawled pages are indexed and available for chat retrieval.</p>
+
+      <form [formGroup]="form" (ngSubmit)="startTraining()">
+        <label>
+          URL
+          <input type="url" formControlName="url" placeholder="https://example.com/topic" />
+        </label>
+
+        <div class="grid">
+          <label>
+            Depth
+            <input type="number" min="1" max="5" formControlName="depth" />
+          </label>
+          <label>
+            Max Pages
+            <input type="number" min="1" max="100" formControlName="maxPages" />
+          </label>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" [disabled]="busy()">
+            {{ busy() ? 'Starting...' : 'Start Training' }}
+          </button>
+          <button type="button" class="danger" (click)="clearMemory()">Clean AI Memory</button>
+        </div>
+      </form>
+
+      @if (message()) {
+        <p class="ok">{{ message() }}</p>
+      }
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+    </article>
+
+    <article class="card stats" *ngIf="stats() as s">
+      <header class="panel-head">
+        <div>
+          <p class="kicker">System Snapshot</p>
+          <h2>Platform Stats</h2>
+        </div>
+      </header>
+      <div class="stats-grid">
+        <div><span>Total users</span><strong>{{ s.totalUsers }}</strong></div>
+        <div><span>Blocked users</span><strong>{{ s.blockedUsers ?? 0 }}</strong></div>
+        <div><span>Total documents</span><strong>{{ s.totalDocuments }}</strong></div>
+        <div><span>Total training jobs</span><strong>{{ s.totalTrainingJobs }}</strong></div>
+        <div><span>Running jobs</span><strong>{{ s.runningJobs }}</strong></div>
+        <div><span>Total chat messages</span><strong>{{ s.totalChatMessages ?? 0 }}</strong></div>
+      </div>
+    </article>
+  </div>
+
+  <article class="card jobs">
+    <header class="panel-head">
+      <div>
+        <p class="kicker">Operations</p>
+        <h2>Training Jobs</h2>
+      </div>
+      <button type="button" class="muted" (click)="loadAll()" [disabled]="loading()">
+        {{ loading() ? 'Refreshing...' : 'Refresh' }}
+      </button>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Source URL</th>
+            <th>Progress</th>
+            <th>Docs</th>
+            <th>Chunks</th>
+            <th>Updated</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (job of jobs(); track job.id) {
+            <tr>
+              <td>
+                <span class="status" [class.done]="job.status === 'COMPLETED'" [class.processing]="job.status === 'PROCESSING'">
+                  {{ job.status }}
+                </span>
+              </td>
+              <td class="url">{{ job.sourceUrl || '-' }}</td>
+              <td>{{ job.progress }}%</td>
+              <td>{{ job.documentsProcessed }}</td>
+              <td>{{ job.chunksCreated }}</td>
+              <td>{{ job.updatedAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+              <td>
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="muted"
+                    [disabled]="!job.sourceUrl"
+                    (click)="deleteTrainingSource(job.sourceUrl)">
+                    Delete URL Data
+                  </button>
+                  <button type="button" class="danger" (click)="deleteTrainingJob(job, true)">Delete Job</button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty">No training jobs yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card jobs">
+    <header class="panel-head">
+      <div>
+        <p class="kicker">Knowledge Files</p>
+        <h2>All Documents</h2>
+      </div>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>User</th>
+            <th>Status</th>
+            <th>Chunks</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (doc of documents(); track doc.id) {
+            <tr>
+              <td>{{ doc.originalFilename }}</td>
+              <td>{{ doc.userId }}</td>
+              <td>{{ doc.status }}</td>
+              <td>{{ doc.chunkCount }}</td>
+              <td>{{ doc.createdAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+              <td>
+                <button type="button" class="danger" (click)="deleteDocument(doc.id)">Delete</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty">No documents found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card jobs">
+    <header class="panel-head">
+      <div>
+        <p class="kicker">User Administration</p>
+        <h2>Users</h2>
+      </div>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Active</th>
+            <th>Chat Blocked</th>
+            <th>Docs</th>
+            <th>Training</th>
+            <th>Chat Msgs</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role }}</td>
+              <td>{{ user.active ? 'YES' : 'NO' }}</td>
+              <td>{{ user.chatBlocked ? 'YES' : 'NO' }}</td>
+              <td>{{ user.documentCount }}</td>
+              <td>{{ user.trainingJobCount }}</td>
+              <td>{{ user.chatHistoryCount }}</td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="muted" (click)="viewUserDetails(user.id)">Details</button>
+                  <button type="button" class="muted" (click)="moderateUser(user, { chatBlocked: !user.chatBlocked })">
+                    {{ user.chatBlocked ? 'Unblock Chat' : 'Block Chat' }}
+                  </button>
+                  <button type="button" class="muted" (click)="moderateUser(user, { active: !user.active })">
+                    {{ user.active ? 'Deactivate' : 'Activate' }}
+                  </button>
+                  <button type="button" class="danger" (click)="deleteUser(user)">Delete User</button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="9" class="empty">No users found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  @if (selectedUserDetail(); as detail) {
+    <article class="card details">
+      <header class="panel-head">
+        <div>
+          <p class="kicker">User Drilldown</p>
+          <h2>{{ detail.username }}</h2>
+        </div>
+        <button type="button" class="muted" (click)="clearSelectedUserDetails()">Close</button>
+      </header>
+      <div class="stats-grid">
+        <div><span>Email</span><strong>{{ detail.email }}</strong></div>
+        <div><span>Role</span><strong>{{ detail.role }}</strong></div>
+        <div><span>Active</span><strong>{{ detail.active ? 'YES' : 'NO' }}</strong></div>
+        <div><span>Chat Blocked</span><strong>{{ detail.chatBlocked ? 'YES' : 'NO' }}</strong></div>
+        <div><span>Documents</span><strong>{{ detail.documentCount }}</strong></div>
+        <div><span>Training Jobs</span><strong>{{ detail.trainingJobCount }}</strong></div>
+      </div>
+    </article>
+  }
+</section>

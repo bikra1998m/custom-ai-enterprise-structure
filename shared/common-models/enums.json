@@ -1,0 +1,37 @@
+{
+  "DocumentStatus": {
+    "PENDING": "Document is pending processing",
+    "PROCESSING": "Document is being processed",
+    "COMPLETED": "Document processing completed",
+    "FAILED": "Document processing failed"
+  },
+  "TrainingStatus": {
+    "PENDING": "Training job is pending",
+    "PROCESSING": "Training job is in progress",
+    "COMPLETED": "Training job completed",
+    "FAILED": "Training job failed"
+  },
+  "JobType": {
+    "DOCUMENT": "Document-based training",
+    "WEB": "Web crawling training",
+    "BULK": "Bulk document training"
+  },
+  "UserRole": {
+    "USER": "Regular user",
+    "ADMIN": "Administrator"
+  },
+  "SupportedFileTypes": [
+    "pdf",
+    "doc",
+    "docx",
+    "txt",
+    "md",
+    "html",
+    "htm",
+    "csv",
+    "json",
+    "xml",
+    "rtf",
+    "odt"
+  ]
+}

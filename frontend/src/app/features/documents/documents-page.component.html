@@ -1,0 +1,78 @@
+<section class="documents-layout">
+  <article class="card uploader">
+    <header class="panel-head">
+      <div>
+        <p class="kicker">Knowledge Upload</p>
+        <h2>Add Documents</h2>
+      </div>
+      <button type="button" class="muted" (click)="refresh()" [disabled]="loading()">
+        {{ loading() ? 'Refreshing...' : 'Refresh list' }}
+      </button>
+    </header>
+
+    <p class="hint">Supported: txt, md, pdf, docx, html and related formats.</p>
+
+    <div class="upload-zone">
+      <input type="file" (change)="onFileSelected($event)" />
+      @if (selectedFile(); as file) {
+        <p class="file-meta">Selected: {{ file.name }} ({{ file.size | number }} bytes)</p>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="button" (click)="upload()" [disabled]="busy() || !selectedFile()">
+        {{ busy() ? 'Uploading...' : 'Upload document' }}
+      </button>
+    </div>
+
+    @if (message()) {
+      <p class="ok">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </article>
+
+  <article class="card docs-table">
+    <header class="panel-head">
+      <div>
+        <p class="kicker">Stored Knowledge</p>
+        <h2>Your Documents</h2>
+      </div>
+      <span class="count">{{ records().length }} items</span>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Chunks</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (doc of records(); track doc.id) {
+            <tr>
+              <td>{{ doc.originalFilename }}</td>
+              <td>{{ doc.fileType }}</td>
+              <td>
+                <span class="status" [class.ready]="doc.status === 'COMPLETED'" [class.processing]="doc.status === 'PROCESSING'">
+                  {{ doc.status }}
+                </span>
+              </td>
+              <td>{{ doc.chunkCount }}</td>
+              <td>{{ doc.updatedAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">No documents uploaded yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
