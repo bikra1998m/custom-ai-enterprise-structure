@@ -261,3 +261,4 @@ class WebCrawler:
         content = "\n".join(cleaned_lines)
         content = re.sub(r'\n{3,}', '\n\n', content)
         return content.strip()
+

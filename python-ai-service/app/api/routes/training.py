@@ -118,7 +118,6 @@ async def web_training_task(
                         [chunk['text'] for chunk in chunks]
                     )
 
-                    # Replace older vectors for the same page URL to avoid duplicate retrieval noise.
                     await vector_store.delete_by_source(
                         source=page["url"],
                         collection_name="web_content"
@@ -230,3 +229,4 @@ async def delete_web_source(url: str):
     except Exception as e:
         logger.error(f"Failed to delete web source {url}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+

@@ -46,3 +46,4 @@ public class ChatRequest {
     @Builder.Default
     private Boolean stream = false;
 }
+

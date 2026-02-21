@@ -1,4 +1,3 @@
-# Compiled files
 *.class
 *.pyc
 __pycache__/
@@ -21,13 +20,11 @@ wheels/
 .installed.cfg
 *.egg
 
-# Java
 target/
 *.jar
 *.war
 *.ear
 
-# IDE
 .idea/
 *.iml
 .vscode/
@@ -37,7 +34,6 @@ target/
 .classpath
 .settings/
 
-# Environment
 .env
 .env.local
 .env.*.local
@@ -45,11 +41,9 @@ venv/
 env/
 .venv/
 
-# Logs
 logs/
 *.log
 
-# Storage
 storage/documents/*
 storage/embeddings/*
 storage/trained-models/*
@@ -57,36 +51,29 @@ storage/trained-models/*
 !storage/embeddings/.gitkeep
 !storage/trained-models/.gitkeep
 
-# Docker
 .docker/
 
-# Frontend
 frontend/node_modules/
 frontend/dist/
 frontend/.angular/
 
-# OS
 .DS_Store
 Thumbs.db
 
-# Secrets
 *.pem
 *.key
 secrets/
 
-# Test coverage
 htmlcov/
 .coverage
 .pytest_cache/
 coverage.xml
 
-# Models (large files)
 *.bin
 *.pt
 *.onnx
 *.safetensors
 
-# Local API debug artifacts
 chat_body*.json
 chat_headers*.txt
 chat_web_verify.json
@@ -95,3 +82,4 @@ test-async-chat.txt
 test-chat-debug.txt
 test-dispatch-fix.txt
 test-doc.txt
+

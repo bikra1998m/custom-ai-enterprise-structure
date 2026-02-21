@@ -30,3 +30,4 @@ public class AdminUserDetailResponse {
     private List<Document> recentDocuments;
     private List<TrainingJob> recentTrainingJobs;
 }
+

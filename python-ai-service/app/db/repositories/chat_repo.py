@@ -106,5 +106,4 @@ class ChatRepository:
             return True
 
 
-# Singleton instance
 chat_repo = ChatRepository()

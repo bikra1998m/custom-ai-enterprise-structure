@@ -157,7 +157,6 @@ create_helper_scripts() {
   info "Updating helper scripts"
 
   cat > quickstart.sh <<'EOF'
-#!/usr/bin/env bash
 set -euo pipefail
 
 if docker compose version >/dev/null 2>&1; then
@@ -194,7 +193,6 @@ echo "  Ollama:     http://localhost:11434"
 EOF
 
   cat > quickstop.sh <<'EOF'
-#!/usr/bin/env bash
 set -euo pipefail
 
 if docker compose version >/dev/null 2>&1; then
@@ -212,7 +210,6 @@ echo "Services stopped."
 EOF
 
   cat > health.sh <<'EOF'
-#!/usr/bin/env bash
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 exec "${ROOT_DIR}/health-check.sh" "$@"
@@ -314,3 +311,4 @@ main() {
 
 trap 'echo; err "Setup interrupted"; exit 130' INT
 main "$@"
+

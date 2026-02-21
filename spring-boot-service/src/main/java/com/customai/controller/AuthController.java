@@ -33,17 +33,14 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Register a new user")
     public ApiResponse<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        // Check if username exists
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new CustomException("Username already exists");
         }
 
-        // Check if email exists
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new CustomException("Email already exists");
         }
 
-        // Create user
         User user = User.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
@@ -53,7 +50,6 @@ public class AuthController {
 
         user = userRepository.save(user);
 
-        // Generate token
         String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
 
         return ApiResponse.success("Registration successful",
@@ -87,10 +83,8 @@ public class AuthController {
             throw new CustomException("Account is disabled");
         }
 
-        // Generate token
         String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
 
-        // Log successful login
         auditService.logLogin(user.getId(), httpRequest.getRemoteAddr());
 
         return ApiResponse.success("Login successful",

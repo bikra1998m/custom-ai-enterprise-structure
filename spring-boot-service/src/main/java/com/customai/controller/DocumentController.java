@@ -76,3 +76,4 @@ public class DocumentController {
                 .orElseThrow(() -> new CustomException("User not found"));
     }
 }
+

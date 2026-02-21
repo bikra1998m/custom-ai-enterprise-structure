@@ -16,9 +16,6 @@ public class AuditService {
 
     private final JdbcTemplate jdbcTemplate;
 
-    /**
-     * Log an audit event asynchronously
-     */
     @Async
     public void logEvent(UUID userId, String action, String entityType,
                          UUID entityId, Map<String, Object> details) {
@@ -47,48 +44,30 @@ public class AuditService {
         }
     }
 
-    /**
-     * Log document upload event
-     */
     public void logDocumentUpload(UUID userId, UUID documentId, String filename) {
         logEvent(userId, "DOCUMENT_UPLOAD", "DOCUMENT", documentId,
                 Map.of("filename", filename));
     }
 
-    /**
-     * Log document deletion event
-     */
     public void logDocumentDelete(UUID userId, UUID documentId) {
         logEvent(userId, "DOCUMENT_DELETE", "DOCUMENT", documentId, null);
     }
 
-    /**
-     * Log training job start
-     */
     public void logTrainingStart(UUID userId, UUID jobId, String jobType, String source) {
         logEvent(userId, "TRAINING_START", "TRAINING_JOB", jobId,
                 Map.of("jobType", jobType, "source", source));
     }
 
-    /**
-     * Log chat interaction
-     */
     public void logChatInteraction(UUID userId, UUID sessionId, int tokensUsed) {
         logEvent(userId, "CHAT", "CHAT_SESSION", sessionId,
                 Map.of("tokensUsed", tokensUsed));
     }
 
-    /**
-     * Log login event
-     */
     public void logLogin(UUID userId, String ipAddress) {
         logEvent(userId, "LOGIN", "USER", userId,
                 Map.of("ipAddress", ipAddress != null ? ipAddress : "unknown"));
     }
 
-    /**
-     * Log failed login attempt
-     */
     public void logFailedLogin(String username, String ipAddress) {
         logEvent(null, "LOGIN_FAILED", "USER", null,
                 Map.of("username", username, "ipAddress", ipAddress != null ? ipAddress : "unknown"));

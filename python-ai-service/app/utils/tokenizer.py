@@ -23,7 +23,6 @@ class SimpleTokenizer:
         if not text:
             return 0
 
-        # Rough approximation
         return len(text) // 4
 
     def truncate_to_tokens(self, text: str, max_tokens: int) -> str:
@@ -31,7 +30,6 @@ class SimpleTokenizer:
         if self.count_tokens(text) <= max_tokens:
             return text
 
-        # Approximate character limit
         char_limit = max_tokens * 4
         return text[:char_limit]
 

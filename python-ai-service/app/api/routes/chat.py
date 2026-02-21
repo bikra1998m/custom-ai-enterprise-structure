@@ -89,7 +89,6 @@ def _filter_relevant_results(
 
     top_score = sorted_results[0].get("score", 0.0)
 
-    # Detailed mode keeps more low-ranked but still useful chunks.
     if detailed_mode or requested_top_k >= 16:
         floor = 0.08
         ratio = 0.28
@@ -118,7 +117,6 @@ def _filter_relevant_results(
         if result.get("score", 0.0) >= min_score
     ]
 
-    # Keep enough context even when similarity scores are tightly packed.
     if len(filtered) < minimum_results:
         filtered = sorted_results[:min(len(sorted_results), max(minimum_results, requested_top_k))]
 
@@ -136,7 +134,6 @@ def _filter_relevant_results(
         seen.add(key)
         deduped.append(result)
 
-    # Backfill after dedupe so we don't end up with too little context.
     if len(deduped) < minimum_results:
         for result in sorted_results:
             metadata = result.get("metadata", {}) or {}
@@ -219,7 +216,6 @@ def _prefer_keyword_matches(
         query_terms: list[str],
         requested_top_k: int
 ) -> list[dict]:
-    # For single-keyword questions, prefer chunks that explicitly contain the keyword.
     if not search_results or len(query_terms) != 1:
         return search_results
 
@@ -292,7 +288,6 @@ def _clean_context_snippet(text: str, max_chars: int = 1800) -> str:
     if not snippet:
         return ""
 
-    # Try to repair common UTF-8-as-Latin1 mojibake found in PDFs.
     try:
         repaired = snippet.encode("latin1", errors="ignore").decode("utf-8", errors="ignore")
         if repaired and len(repaired) >= max(8, int(len(snippet) * 0.6)):
@@ -406,7 +401,6 @@ async def chat(request: Request, chat_request: ChatRequest):
             requested_max_tokens = max(requested_max_tokens, 2200)
 
         if _is_local_provider():
-            # Smaller local models degrade badly with very large retrieval context.
             requested_top_k = min(requested_top_k, 10)
             requested_max_tokens = min(requested_max_tokens, 1600)
 
@@ -579,3 +573,4 @@ async def chat_stream(request: Request, chat_request: ChatRequest):
     except Exception as e:
         logger.error(f"Stream chat error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+

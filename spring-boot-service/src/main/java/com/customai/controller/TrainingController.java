@@ -68,3 +68,4 @@ public class TrainingController {
                 .orElseThrow(() -> new CustomException("User not found"));
     }
 }
+

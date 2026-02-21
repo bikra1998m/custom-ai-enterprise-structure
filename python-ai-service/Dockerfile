@@ -18,7 +18,6 @@ RUN groupadd -g 1001 appgroup && \
 
 COPY requirements.txt .
 
-# Install PyTorch CPU first, then other deps
 RUN pip install torch==2.1.2+cpu --extra-index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt
 
@@ -37,3 +36,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=5 \
     CMD curl -f http://localhost:8000/health || exit 1
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+

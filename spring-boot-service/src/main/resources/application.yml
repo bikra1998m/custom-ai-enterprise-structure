@@ -51,7 +51,6 @@ spring:
 
   mvc:
     async:
-      # Local model loading/inference can exceed the default 30s request timeout.
       request-timeout: ${SPRING_ASYNC_TIMEOUT_MS:300000}
 
 server:
@@ -60,24 +59,20 @@ server:
     enabled: true
     mime-types: application/json,text/html,text/plain
 
-# JWT Configuration
 jwt:
   secret: ${JWT_SECRET:your-super-secret-jwt-key-change-in-production-minimum-256-bits}
   expiration: 86400000 # 24 hours
 
-# Python AI Service
 python:
   ai:
     service:
       url: http://${PYTHON_AI_HOST:localhost}:${PYTHON_AI_PORT:8000}
       timeout: ${PYTHON_AI_TIMEOUT:300}
 
-# Application Storage
 app:
   storage:
     documents: ${STORAGE_PATH:/app/storage/documents}
 
-# Actuator
 management:
   endpoints:
     web:
@@ -94,7 +89,6 @@ management:
     readinessstate:
       enabled: true
 
-# Logging
 logging:
   level:
     root: INFO
@@ -103,10 +97,10 @@ logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
-# Swagger
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: method
+

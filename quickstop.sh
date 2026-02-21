@@ -13,3 +13,4 @@ fi
 echo "Stopping Custom AI services..."
 "${COMPOSE[@]}" down
 echo "Services stopped."
+

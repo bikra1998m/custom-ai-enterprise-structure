@@ -136,3 +136,4 @@ export interface AdminUserDetail extends AdminUserSummary {
   recentDocuments: DocumentRecord[];
   recentTrainingJobs: TrainingJob[];
 }
+

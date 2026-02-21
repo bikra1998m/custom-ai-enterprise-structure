@@ -34,3 +34,4 @@ public interface ChatHistoryRepository extends JpaRepository<ChatHistory, UUID> 
     @Query("delete from ChatHistory ch where ch.userId = :userId")
     int deleteByUserId(@Param("userId") UUID userId);
 }
+

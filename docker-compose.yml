@@ -1,5 +1,4 @@
 services:
-  # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
     container_name: customai-postgres
@@ -24,7 +23,6 @@ services:
     networks:
       - customai-network
 
-  # Redis Cache
   redis:
     image: redis:7-alpine
     container_name: customai-redis
@@ -45,7 +43,6 @@ services:
     networks:
       - customai-network
 
-  # ChromaDB Vector Store
   chroma:
     build:
       context: ./infra/chroma
@@ -66,7 +63,6 @@ services:
     networks:
       - customai-network
 
-  # Local LLM Runtime (no external API key required)
   ollama:
     image: ollama/ollama:latest
     container_name: customai-ollama
@@ -90,7 +86,6 @@ services:
     networks:
       - customai-network
 
-  # Python AI Service
   python-ai-service:
     build:
       context: ./python-ai-service
@@ -158,7 +153,6 @@ services:
     networks:
       - customai-network
 
-  # Spring Boot Service
   spring-boot-service:
     build:
       context: ./spring-boot-service
@@ -203,7 +197,6 @@ services:
     networks:
       - customai-network
 
-  # Angular UI + Nginx Reverse Proxy
   nginx:
     build:
       context: .
@@ -231,3 +224,4 @@ volumes:
 networks:
   customai-network:
     driver: bridge
+

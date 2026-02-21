@@ -32,3 +32,4 @@ echo "  API:        http://localhost:8080"
 echo "  Swagger UI: http://localhost:8080/swagger-ui/index.html"
 echo "  Python AI:  http://localhost:8000/docs"
 echo "  Ollama:     http://localhost:11434"
+

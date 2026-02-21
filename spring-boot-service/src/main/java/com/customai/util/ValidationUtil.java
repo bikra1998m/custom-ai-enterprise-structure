@@ -54,7 +54,6 @@ public class ValidationUtil {
             return null;
         }
 
-        // Remove potential XSS characters
         return input
                 .replaceAll("<", "&lt;")
                 .replaceAll(">", "&gt;")

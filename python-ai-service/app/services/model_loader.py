@@ -30,23 +30,18 @@ class ModelLoader:
         try:
             logger.info(f"Loading embedding model: {settings.embedding_model}")
 
-            # Set environment variables for memory optimization
             os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
-            # Create cache directory
             os.makedirs(settings.models_path, exist_ok=True)
 
-            # Load embedding model with memory optimizations
             self.embedding_model = SentenceTransformer(
                 settings.embedding_model,
                 device=self.device,
                 cache_folder=settings.models_path
             )
 
-            # Set to evaluation mode
             self.embedding_model.eval()
 
-            # Disable gradient computation for inference
             for param in self.embedding_model.parameters():
                 param.requires_grad = False
 

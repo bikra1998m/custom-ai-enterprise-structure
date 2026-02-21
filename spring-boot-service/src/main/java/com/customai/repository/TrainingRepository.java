@@ -74,3 +74,4 @@ public interface TrainingRepository extends JpaRepository<TrainingJob, UUID> {
     )
     int failStaleLegacyJobsGlobal(@Param("errorMessage") String errorMessage);
 }
+

@@ -106,3 +106,4 @@ restore_dir_if_exists "embeddings" "${ROOT_DIR}/storage/embeddings"
 restore_dir_if_exists "trained-models" "${ROOT_DIR}/storage/trained-models"
 
 echo "Restore completed successfully."
+

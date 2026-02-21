@@ -13,3 +13,4 @@ public class AdminUserModerationRequest {
     private Boolean chatBlocked;
     private Boolean active;
 }
+

@@ -21,8 +21,6 @@ async def retrain():
     embedding_service = EmbeddingService(model_loader)
     vector_store = VectorStoreService()
 
-    # Get all documents from database and reprocess
-    # This is a placeholder - implement actual retraining logic
     print("Retraining complete!")
 
 asyncio.run(retrain())

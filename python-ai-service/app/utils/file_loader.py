@@ -57,14 +57,12 @@ class FileLoader:
     async def _load_text(self, content: bytes) -> str:
         """Load plain text or markdown"""
         try:
-            # Try different encodings
             for encoding in ['utf-8', 'latin-1', 'cp1252']:
                 try:
                     return content.decode(encoding)
                 except UnicodeDecodeError:
                     continue
 
-            # Fallback with error handling
             return content.decode('utf-8', errors='ignore')
 
         except Exception as e:
@@ -80,11 +78,9 @@ class FileLoader:
             html = content.decode('utf-8', errors='ignore')
             soup = BeautifulSoup(html, 'html.parser')
 
-            # Remove script and style elements
             for tag in soup.find_all(['script', 'style', 'nav', 'footer']):
                 tag.decompose()
 
-            # Convert to text
             converter = html2text.HTML2Text()
             converter.ignore_links = True
             converter.ignore_images = True
@@ -109,7 +105,6 @@ class FileLoader:
                 if para.text.strip():
                     text_parts.append(para.text)
 
-            # Also extract from tables
             for table in doc.tables:
                 for row in table.rows:
                     for cell in row.cells:
@@ -129,7 +124,6 @@ class FileLoader:
 
             data = json.loads(content.decode('utf-8'))
 
-            # Recursively extract text values
             def extract_text(obj, texts):
                 if isinstance(obj, dict):
                     for value in obj.values():

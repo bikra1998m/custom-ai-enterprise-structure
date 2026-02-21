@@ -1,4 +1,3 @@
-# Outputs for Custom AI Terraform deployment
 
 output "network_name" {
   description = "Docker network name"

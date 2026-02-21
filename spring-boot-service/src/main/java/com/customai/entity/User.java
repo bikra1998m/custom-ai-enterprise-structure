@@ -49,3 +49,4 @@ public class User {
     @Builder.Default
     private Boolean chatBlocked = false;
 }
+

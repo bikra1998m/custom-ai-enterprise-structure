@@ -96,10 +96,7 @@ class TextChunker:
 
     def _split_sentences(self, text: str) -> List[str]:
         """Split text into sentences"""
-        # Simple sentence splitting
-        # For better results, use nltk or spacy
 
-        # Split on sentence-ending punctuation
         sentences = re.split(r'(?<=[.!?])\s+', text)
 
         sentences = [s.strip() for s in sentences if s.strip()]

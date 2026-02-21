@@ -148,5 +148,4 @@ class TrainingRepository:
             return [dict(row._mapping) for row in result.fetchall()]
 
 
-# Singleton instance
 training_repo = TrainingRepository()

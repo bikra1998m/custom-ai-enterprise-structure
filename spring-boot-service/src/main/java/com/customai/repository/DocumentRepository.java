@@ -36,3 +36,4 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
     List<Document> findTop10ByUserIdOrderByCreatedAtDesc(UUID userId);
 }
+

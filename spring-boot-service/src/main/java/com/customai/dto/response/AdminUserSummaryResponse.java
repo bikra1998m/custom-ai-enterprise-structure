@@ -25,3 +25,4 @@ public class AdminUserSummaryResponse {
     private Long trainingJobCount;
     private Long chatHistoryCount;
 }
+

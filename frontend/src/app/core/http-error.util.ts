@@ -23,3 +23,4 @@ export function getApiErrorMessage(error: unknown, fallback = 'Request failed'):
 
   return fallback;
 }
+

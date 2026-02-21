@@ -32,7 +32,6 @@ class VectorStoreService:
                         anonymized_telemetry=False
                     )
                 )
-                # Test connection
                 cls._client.heartbeat()
                 logger.info(f"Connected to ChromaDB at {settings.chroma_host}:{settings.chroma_port}")
             except Exception as e:
@@ -89,14 +88,12 @@ class VectorStoreService:
                     "start_char": chunk.get('start', 0),
                     "end_char": chunk.get('end', 0),
                 }
-                # Add string metadata only (ChromaDB requirement)
                 for key, value in metadata.items():
                     if isinstance(value, (str, int, float, bool)):
                         chunk_metadata[key] = value
 
                 metadatas.append(chunk_metadata)
 
-            # Add in batches to avoid memory issues
             batch_size = 100
             for i in range(0, len(ids), batch_size):
                 batch_end = min(i + batch_size, len(ids))
@@ -133,7 +130,6 @@ class VectorStoreService:
             if filter_metadata:
                 query_params["where"] = filter_metadata
 
-            # Check if collection has documents
             if collection.count() == 0:
                 logger.debug(f"Collection {collection_name} is empty")
                 return []
@@ -180,7 +176,6 @@ class VectorStoreService:
 
         merged_results: List[Dict[str, Any]] = []
 
-        # Ensure each non-empty collection contributes at least one result.
         for collection_name in [DOCUMENTS_COLLECTION, WEB_CONTENT_COLLECTION]:
             if collection_name in collection_results and collection_results[collection_name]:
                 merged_results.append(collection_results[collection_name].pop(0))
@@ -286,3 +281,4 @@ class VectorStoreService:
             DOCUMENTS_COLLECTION: await self.clear_collection(DOCUMENTS_COLLECTION),
             WEB_CONTENT_COLLECTION: await self.clear_collection(WEB_CONTENT_COLLECTION)
         }
+

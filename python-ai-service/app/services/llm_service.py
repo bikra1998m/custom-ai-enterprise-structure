@@ -463,14 +463,11 @@ class LLMService:
 
             flow_bonus = 2 if query_is_flow and "->" in sentence else 0
             focus_bonus = 2 if (not focus_terms or any(term in sentence_terms for term in focus_terms)) else -2
-            # Prefer concise, human-readable sentences over long raw dumps.
             length_penalty = max(0, (len(sentence) - 220) // 45)
             score = (overlap * 3) + flow_bonus + focus_bonus - length_penalty
             scored.append((score, sentence))
 
         if not scored:
-            # If semantic retrieval found context but exact word overlap is low,
-            # return top cleaned candidates instead of empty reply.
             if query_is_single_term:
                 single_term_matches = []
                 for sentence in candidates:
@@ -642,7 +639,6 @@ class LLMService:
 
         normalized = normalized.replace("->", " -> ")
 
-        # Drop remaining non-ascii artifacts from OCR/PDF extraction.
         normalized = normalized.encode("ascii", "ignore").decode("ascii")
         normalized = re.sub(r"\s+", " ", normalized).strip()
         return normalized
@@ -900,7 +896,6 @@ class LLMService:
             max_tokens=max_tokens
         )
 
-        # Simulate streaming by yielding words
         words = response.split()
         for word in words:
             yield word + " "
@@ -916,7 +911,6 @@ class OpenAILLMService(LLMService):
     def __init__(self, api_key: Optional[str] = None):
         super().__init__()
         self.api_key = api_key
-        # self.client = OpenAI(api_key=api_key)
 
     async def generate_response(
             self,
@@ -926,20 +920,6 @@ class OpenAILLMService(LLMService):
             max_tokens: int = 1024
     ) -> str:
         """Generate response using OpenAI API"""
-        # Uncomment for production:
-        #
-        # messages = [
-        #     {"role": "system", "content": self.system_prompt},
-        #     {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {query}"}
-        # ]
-        #
-        # response = await self.client.chat.completions.create(
-        #     model="gpt-3.5-turbo",
-        #     messages=messages,
-        #     temperature=temperature,
-        #     max_tokens=max_tokens
-        # )
-        #
-        # return response.choices[0].message.content
 
         return await super().generate_response(query, context, temperature, max_tokens)
+

@@ -26,13 +26,10 @@ def validate_file_extension(filename: str, allowed_extensions: list) -> bool:
 
 def sanitize_filename(filename: str) -> str:
     """Sanitize filename to prevent path traversal"""
-    # Remove path separators
     filename = filename.replace('/', '_').replace('\\', '_')
 
-    # Remove special characters
     filename = re.sub(r'[^\w\-_\.]', '_', filename)
 
-    # Limit length
     if len(filename) > 255:
         name, ext = filename.rsplit('.', 1) if '.' in filename else (filename, '')
         filename = name[:250] + ('.' + ext if ext else '')
@@ -42,7 +39,6 @@ def sanitize_filename(filename: str) -> str:
 
 def validate_chunk_params(chunk_size: int, chunk_overlap: int) -> tuple:
     """Validate and adjust chunking parameters"""
-    # Enforce limits
     chunk_size = max(100, min(chunk_size, 2048))
     chunk_overlap = max(0, min(chunk_overlap, chunk_size // 2))
 

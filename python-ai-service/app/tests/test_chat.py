@@ -46,14 +46,12 @@ async def test_chat_empty_knowledge_base():
 async def test_chat_validation():
     """Test chat request validation"""
     async with AsyncClient(app=app, base_url="http://test") as client:
-        # Empty message
         response = await client.post(
             "/api/v1/chat",
             json={"message": ""}
         )
         assert response.status_code == 422
 
-        # Message too long
         response = await client.post(
             "/api/v1/chat",
             json={"message": "x" * 10001}

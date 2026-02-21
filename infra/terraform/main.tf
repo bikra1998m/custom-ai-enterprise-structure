@@ -1,4 +1,3 @@
-# Terraform configuration for Custom AI deployment
 
 terraform {
   required_version = ">= 1.0.0"
@@ -15,13 +14,11 @@ provider "docker" {
   host = "unix:///var/run/docker.sock"
 }
 
-# Network
 resource "docker_network" "customai_network" {
   name   = "customai-network"
   driver = "bridge"
 }
 
-# PostgreSQL
 resource "docker_image" "postgres" {
   name = "postgres:15-alpine"
 }
@@ -60,7 +57,6 @@ resource "docker_container" "postgres" {
   memory = 256
 }
 
-# Redis
 resource "docker_image" "redis" {
   name = "redis:7-alpine"
 }
@@ -93,7 +89,6 @@ resource "docker_container" "redis" {
   memory = 128
 }
 
-# ChromaDB
 resource "docker_image" "chroma" {
   name = "chromadb/chroma:latest"
 }
@@ -125,7 +120,6 @@ resource "docker_container" "chroma" {
   memory = 512
 }
 
-# Volumes
 resource "docker_volume" "postgres_data" {
   name = "customai-postgres-data"
 }
@@ -146,7 +140,6 @@ resource "docker_volume" "models" {
   name = "customai-models"
 }
 
-# Outputs
 output "postgres_host" {
   value = docker_container.postgres.name
 }

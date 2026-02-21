@@ -109,3 +109,4 @@ export class ChatPageComponent {
     this.messages.update((current) => [...current, item]);
   }
 }
+

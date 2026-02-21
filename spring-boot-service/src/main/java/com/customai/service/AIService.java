@@ -37,7 +37,6 @@ public class AIService {
                     response.setSessionId(sessionId);
                     response.setResponseTimeMs(System.currentTimeMillis() - startTime);
 
-                    // Save to history asynchronously
                     saveChatHistory(userId, sessionId, request.getMessage(), response);
 
                     return response;
@@ -84,3 +83,4 @@ public class AIService {
         }
     }
 }
+

@@ -30,3 +30,4 @@ class DocumentProcessRequest(BaseModel):
     document_id: str
     filename: str
     process_immediately: bool = True
+

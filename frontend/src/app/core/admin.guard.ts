@@ -12,3 +12,4 @@ export const adminGuard: CanActivateFn = () => {
 
   return router.createUrlTree(['/chat']);
 };
+

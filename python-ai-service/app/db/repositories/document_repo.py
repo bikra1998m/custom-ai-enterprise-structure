@@ -107,5 +107,4 @@ class DocumentRepository:
             return [dict(row._mapping) for row in result.fetchall()]
 
 
-# Singleton instance
 document_repo = DocumentRepository()

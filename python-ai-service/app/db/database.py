@@ -10,7 +10,6 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-# Create async engine
 engine = create_async_engine(
     settings.database_url,
     echo=settings.debug,
@@ -19,14 +18,12 @@ engine = create_async_engine(
     pool_pre_ping=True
 )
 
-# Session factory
 async_session_maker = async_sessionmaker(
     engine,
     class_=AsyncSession,
     expire_on_commit=False
 )
 
-# Base class for models
 Base = declarative_base()
 
 
@@ -34,12 +31,10 @@ async def init_db():
     """Initialize database connection"""
     try:
         async with engine.begin() as conn:
-            # Test connection - use text() for raw SQL
             await conn.execute(text("SELECT 1"))
         logger.info("Database connection established")
     except Exception as e:
         logger.error(f"Database connection failed: {e}")
-        # Don't raise - allow service to start without DB for now
         logger.warning("Service starting without database connection")
 
 

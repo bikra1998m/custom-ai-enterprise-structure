@@ -44,3 +44,4 @@ async def clear_memory(
     except Exception as e:
         logger.error(f"Failed to clear memory: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+

@@ -1,10 +1,7 @@
--- Initialize Custom AI Database
 
--- Create extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 
--- Users table
 CREATE TABLE IF NOT EXISTS users (
                                      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     username VARCHAR(100) UNIQUE NOT NULL,
@@ -17,7 +14,6 @@ CREATE TABLE IF NOT EXISTS users (
                              chat_blocked BOOLEAN DEFAULT FALSE
                              );
 
--- Documents table
 CREATE TABLE IF NOT EXISTS documents (
                                          id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -36,7 +32,6 @@ CREATE TABLE IF NOT EXISTS documents (
                                           metadata JSONB DEFAULT '{}'::jsonb
                                           );
 
--- Training jobs table
 CREATE TABLE IF NOT EXISTS training_jobs (
                                              id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -55,7 +50,6 @@ CREATE TABLE IF NOT EXISTS training_jobs (
                                           metadata JSONB DEFAULT '{}'::jsonb
                                           );
 
--- Chat history table
 CREATE TABLE IF NOT EXISTS chat_history (
                                             id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -70,7 +64,6 @@ CREATE TABLE IF NOT EXISTS chat_history (
                                           metadata JSONB DEFAULT '{}'::jsonb
                                           );
 
--- API keys table
 CREATE TABLE IF NOT EXISTS api_keys (
                                         id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -84,7 +77,6 @@ CREATE TABLE IF NOT EXISTS api_keys (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
                                           );
 
--- System settings table
 CREATE TABLE IF NOT EXISTS system_settings (
                                                key VARCHAR(100) PRIMARY KEY,
     value JSONB NOT NULL,
@@ -92,7 +84,6 @@ CREATE TABLE IF NOT EXISTS system_settings (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
                              );
 
--- Audit log table
 CREATE TABLE IF NOT EXISTS audit_logs (
                                           id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -106,7 +97,6 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
                                           );
 
--- Create indexes
 CREATE INDEX IF NOT EXISTS idx_documents_user_id ON documents(user_id);
 CREATE INDEX IF NOT EXISTS idx_documents_status ON documents(status);
 CREATE INDEX IF NOT EXISTS idx_documents_created_at ON documents(created_at);
@@ -127,10 +117,8 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs(user_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action);
 
--- Full text search index for chat history
 CREATE INDEX IF NOT EXISTS idx_chat_history_message_fts ON chat_history USING gin(to_tsvector('english', message));
 
--- Create updated_at trigger function
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -139,7 +127,6 @@ RETURN NEW;
 END;
 $$ language 'plpgsql';
 
--- Apply trigger to tables
 CREATE TRIGGER update_users_updated_at
     BEFORE UPDATE ON users
     FOR EACH ROW
@@ -155,7 +142,6 @@ CREATE TRIGGER update_training_jobs_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 
--- Insert/update default admin user (password: admin123 - change in production!)
 INSERT INTO users (username, email, password_hash, role)
 VALUES ('admin', 'admin@customai.local', '$2b$12$89IoVxA4E6HQxMcM/IF.6eqqF6wmUFZX6D3O26GbEmoKY.nl.426.', 'ADMIN')
     ON CONFLICT (username) DO UPDATE SET
@@ -165,7 +151,6 @@ VALUES ('admin', 'admin@customai.local', '$2b$12$89IoVxA4E6HQxMcM/IF.6eqqF6wmUFZ
         is_active = TRUE,
         chat_blocked = FALSE;
 
--- Insert default system settings
 INSERT INTO system_settings (key, value, description)
 VALUES
     ('max_upload_size', '52428800', 'Maximum file upload size in bytes (50MB)'),
@@ -176,6 +161,6 @@ VALUES
     ('rate_limit_per_minute', '60', 'API rate limit per minute')
     ON CONFLICT (key) DO NOTHING;
 
--- Grant permissions
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO customai_user;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO customai_user;
+

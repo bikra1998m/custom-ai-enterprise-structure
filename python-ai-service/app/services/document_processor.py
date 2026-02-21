@@ -78,9 +78,7 @@ class DocumentProcessor:
         for line in lines:
             line = line.strip()
             if line:
-                # Remove multiple spaces
                 line = ' '.join(line.split())
-                # Drop lines that are mostly non-ascii artifacts from bad PDF extraction.
                 non_ascii = sum(1 for ch in line if ord(ch) > 127)
                 if len(line) >= 24 and non_ascii / max(1, len(line)) > 0.35:
                     continue
@@ -93,3 +91,4 @@ class DocumentProcessor:
         text = re.sub(r'\n{3,}', '\n\n', text).strip()
 
         return text
+

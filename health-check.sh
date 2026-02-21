@@ -133,3 +133,4 @@ fi
 
 echo "Health check completed: ${FAILED} check(s) failed."
 exit 1
+

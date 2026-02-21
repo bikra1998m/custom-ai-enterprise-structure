@@ -75,8 +75,6 @@ public class SecurityConfig {
         return new OncePerRequestFilter() {
             @Override
             protected boolean shouldNotFilterAsyncDispatch() {
-                // Chat endpoints use async responses (Mono/Flux). Ensure JWT auth is
-                // reapplied during async dispatch, otherwise Spring may return 403.
                 return false;
             }
 
@@ -149,3 +147,4 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 }
+

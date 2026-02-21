@@ -10,3 +10,4 @@ RUN npm run build -- --configuration production
 FROM nginx:alpine
 COPY infra/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
+

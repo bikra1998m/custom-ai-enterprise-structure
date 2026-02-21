@@ -1,4 +1,3 @@
-# Variables for Custom AI Terraform deployment
 
 variable "postgres_db" {
   description = "PostgreSQL database name"

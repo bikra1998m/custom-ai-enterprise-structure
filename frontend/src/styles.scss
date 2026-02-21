@@ -34,9 +34,6 @@
   --shadow-main: 0 18px 42px rgba(18, 37, 31, 0.11);
 }
 
-*,
-*::before,
-*::after {
   box-sizing: border-box;
 }
 
@@ -116,3 +113,4 @@ code {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+

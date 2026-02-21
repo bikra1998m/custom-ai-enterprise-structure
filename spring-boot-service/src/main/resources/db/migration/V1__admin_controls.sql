@@ -4,3 +4,4 @@ ALTER TABLE users
 UPDATE users
 SET chat_blocked = FALSE
 WHERE chat_blocked IS NULL;
+

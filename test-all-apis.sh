@@ -4,7 +4,6 @@ set -u
 
 BASE_URL="${BASE_URL:-http://localhost:8080}"
 
-# Colors
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
@@ -108,7 +107,6 @@ echo "Custom AI - Complete API Test"
 echo "======================================"
 echo ""
 
-# 1. Health Check
 echo "1. Health Check"
 echo "----------------"
 HEALTH=$(curl -s "$BASE_URL/actuator/health")
@@ -121,7 +119,6 @@ else
 fi
 echo ""
 
-# 2. Register User
 echo "2. Registering User"
 echo "-------------------"
 TS=$(date +%s)
@@ -141,14 +138,12 @@ else
 fi
 echo ""
 
-# 3. Create test document
 echo "3. Creating Test Document"
 echo "-------------------------"
 echo "Artificial Intelligence is the simulation of human intelligence by machines." > test-doc.txt
 echo -e "${GREEN}[OK] Document created: test-doc.txt${NC}"
 echo ""
 
-# 4. Upload Document
 echo "4. Uploading Document"
 echo "---------------------"
 UPLOAD_RESPONSE=$(curl -s -X POST "$BASE_URL/api/v1/documents/upload" \
@@ -168,7 +163,6 @@ else
 fi
 echo ""
 
-# 5. Wait for processing
 echo "5. Waiting for Document Processing"
 echo "-----------------------------------"
 echo -n "Processing"
@@ -196,7 +190,6 @@ else
 fi
 echo ""
 
-# 6. List Documents
 echo "6. Listing Documents"
 echo "--------------------"
 DOCS=$(curl -s -X GET "$BASE_URL/api/v1/documents?page=0&size=10" \
@@ -205,7 +198,6 @@ DOC_COUNT=$(json_get "$DOCS" '.data.totalElements')
 echo -e "${GREEN}[OK] Total documents: $DOC_COUNT${NC}"
 echo ""
 
-# 7. Chat Query
 echo "7. Sending Chat Query"
 echo "---------------------"
 CHAT_RESPONSE=$(curl -s -X POST "$BASE_URL/api/v1/chat" \
@@ -230,7 +222,6 @@ else
 fi
 echo ""
 
-# 8. System Stats
 echo "8. System Statistics"
 echo "--------------------"
 METRICS=$(curl -s "$BASE_URL/actuator/metrics")
@@ -242,7 +233,6 @@ else
 fi
 echo ""
 
-# Cleanup
 rm -f test-doc.txt
 
 echo "======================================"
@@ -254,3 +244,4 @@ echo "  - Swagger UI:  http://localhost:8080/swagger-ui/index.html"
 echo "  - Python Docs: http://localhost:8000/docs"
 echo "  - Metrics:     http://localhost:8080/actuator/prometheus"
 echo ""
+
